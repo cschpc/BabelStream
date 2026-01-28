@@ -38,6 +38,7 @@ class OMPStream : public Stream<T>
     virtual void triad() override;
     virtual void nstream() override;
     virtual T dot() override;
+    virtual void axpy() override;
 
     virtual void init_arrays(T initA, T initB, T initC) override;
     virtual void read_arrays(std::vector<T>& a, std::vector<T>& b, std::vector<T>& c) override;

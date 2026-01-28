@@ -31,6 +31,7 @@ class Stream
     virtual void triad() = 0;
     virtual void nstream() = 0;
     virtual T dot() = 0;
+    virtual void axpy() = 0;
 
     // Copy memory between host and device
     virtual void init_arrays(T initA, T initB, T initC) = 0;

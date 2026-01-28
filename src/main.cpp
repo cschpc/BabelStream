@@ -106,7 +106,7 @@ std::vector<std::vector<double>> run_all(Stream<T> *stream, T& sum)
 {
 
   // List of times
-  std::vector<std::vector<double>> timings(5);
+  std::vector<std::vector<double>> timings(6);
 
   // Declare timers
   std::chrono::high_resolution_clock::time_point t1, t2;
@@ -143,6 +143,12 @@ std::vector<std::vector<double>> run_all(Stream<T> *stream, T& sum)
     sum = stream->dot();
     t2 = std::chrono::high_resolution_clock::now();
     timings[4].push_back(std::chrono::duration_cast<std::chrono::duration<double> >(t2 - t1).count());
+
+    // Execute Axpy
+    t1 = std::chrono::high_resolution_clock::now();
+    stream->axpy();
+    t2 = std::chrono::high_resolution_clock::now();
+    timings[5].push_back(std::chrono::duration_cast<std::chrono::duration<double> >(t2 - t1).count());
 
   }
 
@@ -419,13 +425,14 @@ void run()
 
     if (selection == Benchmark::All)
     {
-      labels = {"Copy", "Mul", "Add", "Triad", "Dot"};
+      labels = {"Copy", "Mul", "Add", "Triad", "Dot", "Axpy"};
       sizes = {
         2 * sizeof(T) * ARRAY_SIZE,
         2 * sizeof(T) * ARRAY_SIZE,
         3 * sizeof(T) * ARRAY_SIZE,
         3 * sizeof(T) * ARRAY_SIZE,
-        2 * sizeof(T) * ARRAY_SIZE};
+        2 * sizeof(T) * ARRAY_SIZE,
+        3 * sizeof(T) * ARRAY_SIZE};
     } else if (selection == Benchmark::Nstream)
     {
       labels = {"Nstream"};
@@ -529,6 +536,7 @@ void check_solution(const unsigned int ntimes, std::vector<T>& a, std::vector<T>
       goldB = scalar * goldC;
       goldC = goldA + goldB;
       goldA = goldB + scalar * goldC;
+      goldC = scalar * goldA + goldC;
     } else if (selection == Benchmark::Triad)
     {
       goldA = goldB + scalar * goldC;
